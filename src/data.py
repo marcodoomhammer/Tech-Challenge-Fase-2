@@ -1,44 +1,37 @@
-import os
+"""Preparação determinística e divisão estratificada; encoder fica no treino."""
+
+from pathlib import Path
+
 import pandas as pd
-import yaml
 from sklearn.model_selection import train_test_split
 
-def preprocess_data():
-    # 1. Carregar parâmetros do params.yaml
-    with open("params.yaml", "r") as f:
-        params = yaml.safe_load(f)
-    
-    test_size = params["data_split"]["test_size"]
-    random_state = params["data_split"]["random_state"]
+from src.config import RAW, ROOT, TARGET, parameters
 
-    # 2. Carregar o dataset bruto
-    input_path = "data/raw/online_shoppers_intention.csv"
-    df = pd.read_csv(input_path)
 
-    # 3. Pré-processamento e Encoding
-    # Converter colunas booleanas/alvo para numérico se necessário
-    if "Revenue" in df.columns:
-        df["Revenue"] = df["Revenue"].astype(int)
-    if "Weekend" in df.columns:
-        df["Weekend"] = df["Weekend"].astype(int)
-        
-    # Aplicar One-Hot Encoding nas colunas categóricas (Month e VisitorType)
-    df = pd.get_dummies(df, columns=["Month", "VisitorType"], drop_first=True)
+def load_raw_data(path: Path = RAW) -> pd.DataFrame:
+    """Leia e valide o dataset sem aprender estatísticas de pré-processamento."""
+    frame = pd.read_csv(path)
+    required = {TARGET, "Weekend", "Month", "VisitorType"}
+    if not required.issubset(frame.columns):
+        raise ValueError(f"Colunas ausentes: {sorted(required - set(frame.columns))}")
+    for column in [TARGET, "Weekend"]:
+        if frame[column].isna().any() or not frame[column].isin([True, False, 0, 1]).all():
+            raise ValueError(f"{column} deve conter somente booleanos ou 0/1")
+        frame[column] = frame[column].astype(int)
+    return frame
 
-    # 4. Dividir em treino e teste usando os parâmetros do DVC
-    train_df, test_df = train_test_split(
-        df, 
-        test_size=test_size, 
-        random_state=random_state, 
-        stratify=df["Revenue"] if "Revenue" in df.columns else None
-    )
 
-    # 5. Criar diretório de saída e salvar os arquivos processados
-    os.makedirs("data/processed", exist_ok=True)
-    train_df.to_csv("data/processed/train.csv", index=False)
-    test_df.to_csv("data/processed/test.csv", index=False)
-    
-    print("Dados processados e salvos com sucesso em data/processed/")
+def preprocess_data() -> None:
+    """Separe treino/teste antes de ajustar imputação ou codificação."""
+    config = parameters()["data_split"]
+    frame = load_raw_data()
+    train, test = train_test_split(frame, stratify=frame[TARGET], **config)
+    output = ROOT / "data/processed"
+    output.mkdir(parents=True, exist_ok=True)
+    train.to_csv(output / "train.csv", index=False)
+    test.to_csv(output / "test.csv", index=False)
+    print(f"Dados preparados: treino={len(train)}; teste={len(test)}")
+
 
 if __name__ == "__main__":
     preprocess_data()

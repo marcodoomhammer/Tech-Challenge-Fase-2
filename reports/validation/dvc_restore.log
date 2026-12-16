@@ -1,0 +1,5 @@
+DVC push do CSV executado. Recuperação em diretório Git vazio:
+A       data/raw/online_shoppers_intention.csv
+1 file fetched and 1 file added
+
+MD5 recuperado confere com cc6ec1db03b4f10f8de52c56ff48b085.

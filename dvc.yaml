@@ -1,41 +1,72 @@
 stages:
   preprocess:
-    cmd: poetry run python src/data.py
+    cmd: poetry run python -m src.data
     deps:
       - data/raw/online_shoppers_intention.csv
       - src/data.py
+      - src/config.py
     params:
-      - data_split.test_size
-      - data_split.random_state
+      - data_split
     outs:
-      - data/processed/
-
+      - data/processed
   train:
-    cmd: poetry run python src/train.py
+    cmd: poetry run python -m src.train
+    always_changed: true
     deps:
       - data/processed/train.csv
-      - data/processed/test.csv
       - src/train.py
+      - src/pipeline.py
+      - src/tracking.py
+      - src/config.py
+      - pyproject.toml
+      - poetry.lock
     params:
       - data_split.random_state
+      - training
     outs:
       - models/model.joblib
-
+      - models/training.json
+    metrics:
+      - metrics/comparison.json:
+          cache: false
   evaluate:
-    cmd: poetry run python src/evaluate.py
+    cmd: poetry run python -m src.evaluate
     deps:
       - models/model.joblib
+      - models/training.json
       - data/processed/test.csv
       - src/evaluate.py
+      - src/tracking.py
+      - src/config.py
+    params:
+      - training.threshold
     metrics:
       - metrics/scores.json:
           cache: false
-
+      - metrics/confusion_matrix.json:
+          cache: false
   plots:
-    cmd: poetry run python src/plots.py
+    cmd: poetry run python -m src.plots
     deps:
       - models/model.joblib
       - data/processed/test.csv
       - src/plots.py
+      - src/evaluate.py
+      - src/config.py
+    params:
+      - training.threshold
     outs:
-      - reports/figures/
+      - reports/figures
+  register:
+    cmd: poetry run python -m src.register
+    always_changed: true
+    deps:
+      - models/training.json
+      - metrics/scores.json
+      - reports/figures
+      - src/register.py
+      - src/tracking.py
+      - src/config.py
+    outs:
+      - models/registry.json:
+          cache: false

@@ -1,87 +1,189 @@
 schema: '2.0'
 stages:
   preprocess:
-    cmd: poetry run python src/data.py
+    cmd: poetry run python -m src.data
     deps:
     - path: data/raw/online_shoppers_intention.csv
       hash: md5
       md5: cc6ec1db03b4f10f8de52c56ff48b085
       size: 1072063
+    - path: src/config.py
+      hash: md5
+      md5: 94efe329af9b070aae59a0471c12ef54
+      size: 1599
     - path: src/data.py
       hash: md5
-      md5: 57558e60e21f088ed5b8958babe58209
-      size: 1582
+      md5: d6e64b90f33378efc7944b2762c359be
+      size: 1437
     params:
       params.yaml:
-        data_split.random_state: 42
-        data_split.test_size: 0.2
+        data_split:
+          test_size: 0.2
+          random_state: 42
     outs:
-    - path: data/processed/
+    - path: data/processed
       hash: md5
-      md5: 466541a4b22994127b79a99bd82909b6.dir
-      size: 1606779
+      md5: 45841bbc61d06f40d3434a05d76f985a.dir
+      size: 1063322
       nfiles: 2
   train:
-    cmd: poetry run python src/train.py
+    cmd: poetry run python -m src.train
     deps:
-    - path: data/processed/test.csv
-      hash: md5
-      md5: 805dab724d6ab7a04cb989b93b17b36b
-      size: 321636
     - path: data/processed/train.csv
       hash: md5
-      md5: c8a8aa81dd4d26d1532cb03dcb6eca4e
-      size: 1285143
+      md5: 321d1b866aa2f361e2edc903dd38df60
+      size: 850438
+    - path: poetry.lock
+      hash: md5
+      md5: 072584495a3c02155d72b66b4eec6e35
+      size: 566588
+    - path: pyproject.toml
+      hash: md5
+      md5: 172f368e15c05339a73b4aa98ee5011a
+      size: 907
+    - path: src/config.py
+      hash: md5
+      md5: 94efe329af9b070aae59a0471c12ef54
+      size: 1599
+    - path: src/pipeline.py
+      hash: md5
+      md5: 1c7343cb90e67ab82fcfa31d4381d7f4
+      size: 1788
+    - path: src/tracking.py
+      hash: md5
+      md5: 1bd232f3c66b43611f1536a529af0923
+      size: 2152
     - path: src/train.py
       hash: md5
-      md5: 23c303e3e9108bbc1b3cfcdbfd7e0b4a
-      size: 1313
+      md5: 2598547239cea17399e17e7738926bad
+      size: 2538
     params:
       params.yaml:
         data_split.random_state: 42
+        training:
+          cv_folds: 5
+          selection_metric: roc_auc
+          threshold: 0.5
+          random_forest:
+            n_estimators: 100
+            min_samples_leaf: 1
+          logistic_regression:
+            max_iter: 1500
+            class_weight: balanced
     outs:
+    - path: metrics/comparison.json
+      hash: md5
+      md5: cd5d018a5888e416fc945e6df886bb52
+      size: 980
     - path: models/model.joblib
       hash: md5
-      md5: d27fd7f4c3dea430252c10f2196ef905
-      size: 14044649
+      md5: 7c287fa20c758a023c878e1d3f1df8c9
+      size: 18519835
+    - path: models/training.json
+      hash: md5
+      md5: 435614b63e4383ce0febb48151dc3d92
+      size: 1619
   evaluate:
-    cmd: poetry run python src/evaluate.py
+    cmd: poetry run python -m src.evaluate
     deps:
     - path: data/processed/test.csv
       hash: md5
-      md5: 805dab724d6ab7a04cb989b93b17b36b
-      size: 321636
+      md5: 0047559512186f729ee4e2f2c6033332
+      size: 212884
     - path: models/model.joblib
       hash: md5
-      md5: d27fd7f4c3dea430252c10f2196ef905
-      size: 14044649
+      md5: 7c287fa20c758a023c878e1d3f1df8c9
+      size: 18519835
+    - path: models/training.json
+      hash: md5
+      md5: 435614b63e4383ce0febb48151dc3d92
+      size: 1619
+    - path: src/config.py
+      hash: md5
+      md5: 94efe329af9b070aae59a0471c12ef54
+      size: 1599
     - path: src/evaluate.py
       hash: md5
-      md5: ea24182507d4b7e8b68a5570121b9ce3
-      size: 1383
+      md5: e95d02f67d3cda09e4530c876f6db522
+      size: 2313
+    - path: src/tracking.py
+      hash: md5
+      md5: 1bd232f3c66b43611f1536a529af0923
+      size: 2152
+    params:
+      params.yaml:
+        training.threshold: 0.5
     outs:
+    - path: metrics/confusion_matrix.json
+      hash: md5
+      md5: 0067934889e444510c9c543930ea6231
+      size: 120
     - path: metrics/scores.json
       hash: md5
-      md5: 2d0a405f241c0dd5532d3b5ed5799017
-      size: 186
+      md5: 807bd5b89332a0eca91211c0bebcac6c
+      size: 212
   plots:
-    cmd: poetry run python src/plots.py
+    cmd: poetry run python -m src.plots
     deps:
     - path: data/processed/test.csv
       hash: md5
-      md5: 805dab724d6ab7a04cb989b93b17b36b
-      size: 321636
+      md5: 0047559512186f729ee4e2f2c6033332
+      size: 212884
     - path: models/model.joblib
       hash: md5
-      md5: d27fd7f4c3dea430252c10f2196ef905
-      size: 14044649
+      md5: 7c287fa20c758a023c878e1d3f1df8c9
+      size: 18519835
+    - path: src/config.py
+      hash: md5
+      md5: 94efe329af9b070aae59a0471c12ef54
+      size: 1599
+    - path: src/evaluate.py
+      hash: md5
+      md5: e95d02f67d3cda09e4530c876f6db522
+      size: 2313
     - path: src/plots.py
       hash: md5
-      md5: 5abd718005673ebba8c94f0a4d20611c
-      size: 1674
+      md5: c4c725bc77ebf838618760bbac1c620b
+      size: 1061
+    params:
+      params.yaml:
+        training.threshold: 0.5
     outs:
-    - path: reports/figures/
+    - path: reports/figures
       hash: md5
-      md5: 8e09546c1d31a060388c1a637d75d03b.dir
-      size: 45603
+      md5: 7d16bb9e6119f44ed2ad31b6b215398f.dir
+      size: 43854
       nfiles: 2
+  register:
+    cmd: poetry run python -m src.register
+    deps:
+    - path: metrics/scores.json
+      hash: md5
+      md5: 807bd5b89332a0eca91211c0bebcac6c
+      size: 212
+    - path: models/training.json
+      hash: md5
+      md5: 435614b63e4383ce0febb48151dc3d92
+      size: 1619
+    - path: reports/figures
+      hash: md5
+      md5: 7d16bb9e6119f44ed2ad31b6b215398f.dir
+      size: 43854
+      nfiles: 2
+    - path: src/config.py
+      hash: md5
+      md5: 94efe329af9b070aae59a0471c12ef54
+      size: 1599
+    - path: src/register.py
+      hash: md5
+      md5: 9f107b3190760e5cfe45c3cb4dfde774
+      size: 1113
+    - path: src/tracking.py
+      hash: md5
+      md5: 1bd232f3c66b43611f1536a529af0923
+      size: 2152
+    outs:
+    - path: models/registry.json
+      hash: md5
+      md5: 51aa6530e81a26f32809d5e08d4e50a6
+      size: 748

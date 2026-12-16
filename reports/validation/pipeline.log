@@ -1,0 +1,54 @@
+Verifying data sources in stage: 'data/raw/online_shoppers_intention.csv.dvc'
+
+Running stage 'preprocess':
+> poetry run python -m src.data
+Dados preparados: treino=9864; teste=2466
+
+WARNING: Process '/workspace/scratch/e059f3f204fe/tmp/fase2-env/bin/dvc repro --force' with (Pid 6), in RWLock-file 'models/training.json' had been killed. Auto removed it from the lock file.
+Running stage 'train':
+> poetry run python -m src.train
+/workspace/scratch/e059f3f204fe/tmp/fase2-env/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+  warnings.warn(
+2026/12/15 20:47:31 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+2026/12/15 20:47:31 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+/workspace/scratch/e059f3f204fe/tmp/fase2-env/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+  warnings.warn(
+2026/12/15 20:47:34 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+2026/12/15 20:47:34 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+Campeão por CV: random_forest; ROC-AUC=0.9230
+Updating lock file 'dvc.lock'
+
+WARNING: Process '/workspace/scratch/e059f3f204fe/tmp/fase2-env/bin/dvc repro --force' with (Pid 6), in RWLock-file 'metrics/scores.json' had been killed. Auto removed it from the lock file.
+Running stage 'evaluate':
+> poetry run python -m src.evaluate
+{
+  "accuracy": 0.8998377939983779,
+  "precision": 0.7755102040816326,
+  "recall": 0.4973821989528796,
+  "f1_score": 0.6060606060606061,
+  "roc_auc": 0.9113339228828974,
+  "average_precision": 0.718874181824329
+}
+Updating lock file 'dvc.lock'
+
+WARNING: Process '/workspace/scratch/e059f3f204fe/tmp/fase2-env/bin/dvc repro --force' with (Pid 6), in RWLock-file 'reports/figures' had been killed. Auto removed it from the lock file.
+Running stage 'plots':
+> poetry run python -m src.plots
+
+WARNING: Process '/workspace/scratch/e059f3f204fe/tmp/fase2-env/bin/dvc repro --force' with (Pid 6), in RWLock-file 'models/registry.json' had been killed. Auto removed it from the lock file.
+WARNING: Process '/workspace/scratch/e059f3f204fe/tmp/fase2-env/bin/dvc repro --force' with (Pid 6), in RWLock-file 'models/registry.json' had been killed. Auto removed it from the lock file.
+Running stage 'register':
+> poetry run python -m src.register
+Successfully registered model 'propensao-compra'.
+Created version '1' of model 'propensao-compra'.
+Registry: propensao-compra, versão 1, alias champion
+Updating lock file 'dvc.lock'
+
+To track the changes with git, run:
+
+	git add dvc.lock data/raw/online_shoppers_intention.csv.dvc
+
+To enable auto staging, run:
+
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.

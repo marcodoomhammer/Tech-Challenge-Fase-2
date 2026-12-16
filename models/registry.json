@@ -1,0 +1,23 @@
+{
+  "name": "propensao-compra",
+  "version": 1,
+  "run_id": "b32cab276eeb44a9be2c2af4195f86f3",
+  "alias": "champion",
+  "status": "READY",
+  "metrics": {
+    "cv_roc_auc_mean": 0.9229735719349359,
+    "cv_roc_auc_std": 0.00457491048054443,
+    "cv_f1_mean": 0.6116338873836795,
+    "cv_f1_std": 0.016453100973235414,
+    "cv_precision_mean": 0.7560974643992918,
+    "cv_precision_std": 0.016014636180455153,
+    "cv_recall_mean": 0.513753348333869,
+    "cv_recall_std": 0.01903909633987208,
+    "test_accuracy": 0.8998377939983779,
+    "test_precision": 0.7755102040816326,
+    "test_recall": 0.4973821989528796,
+    "test_f1_score": 0.6060606060606061,
+    "test_roc_auc": 0.9113339228828974,
+    "test_average_precision": 0.718874181824329
+  }
+}
